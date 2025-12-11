@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>דף הבית - פרויקט Cursor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            color: #666;
+            font-weight: 300;
+        }
+
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .file-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .file-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .file-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            border-color: #667eea;
+        }
+
+        .file-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .file-title {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .file-description {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            font-size: 1em;
+        }
+
+        .file-link {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .file-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .file-type {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .file-type.python {
+            background: #e8f4f8;
+            color: #2c5aa0;
+        }
+
+        .file-type.html {
+            background: #fff4e6;
+            color: #d97706;
+        }
+
+        .file-type.txt {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .subtitle {
+                font-size: 1.1em;
+            }
+
+            .files-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📁 פרויקט Cursor</h1>
+            <p class="subtitle">דף הבית - גישה מהירה לכל הקבצים בפרויקט</p>
+        </header>
+
+        <div class="files-grid">
+            <!-- Machine Learning Prediction -->
+            <div class="file-card">
+                <span class="file-icon">🤖</span>
+                <span class="file-type python">Python</span>
+                <h2 class="file-title">Machine Learning Prediction</h2>
+                <p class="file-description">
+                    סקריפט Python מקיף להדגמת למידת מכונה. כולל דוגמאות לסיווג ורגרסיה, 
+                    אימון מודלים, הערכת ביצועים, ויזואליזציה של תוצאות וחיזוי על נתונים חדשים.
+                </p>
+                <a href="ml_prediction.py" class="file-link">פתח קובץ</a>
+            </div>
+
+            <!-- Excel Violin Plot -->
+            <div class="file-card">
+                <span class="file-icon">📊</span>
+                <span class="file-type python">Python</span>
+                <h2 class="file-title">Excel Violin Plot</h2>
+                <p class="file-description">
+                    כלי לניתוח קבצי Excel ויצירת גרפים מסוג Violin Plot. 
+                    תומך בשתי שיטות: matplotlib בסיסי ו-seaborn מתקדם יותר. 
+                    מנתח אוטומטית עמודות מספריות ויוצר ויזואליזציות מקצועיות.
+                </p>
+                <a href="excel_violin_plot.py" class="file-link">פתח קובץ</a>
+            </div>
+
+            <!-- Israeli Stocks -->
+            <div class="file-card">
+                <span class="file-icon">📈</span>
+                <span class="file-type html">HTML</span>
+                <h2 class="file-title">מעקב מניות ישראליות</h2>
+                <p class="file-description">
+                    דף HTML אינטראקטיבי לניתוח ומעקב אחר מניות ישראליות. 
+                    כולל גרפים דינמיים, פילטרים, וכלים מתקדמים לויזואליזציה של נתוני שוק ההון.
+                </p>
+                <a href="israeli_stocks.html" class="file-link">פתח בדפדפן</a>
+            </div>
+
+            <!-- Protein Folding -->
+            <div class="file-card">
+                <span class="file-icon">🧬</span>
+                <span class="file-type html">HTML</span>
+                <h2 class="file-title">קיפול חלבונים</h2>
+                <p class="file-description">
+                    ויזואליזציה אינטראקטיבית תלת-ממדית של מבנה חלבונים וקיפול חלבונים. 
+                    כלי מתקדם לחקר ביולוגיה מבנית עם שליטה מלאה בפרמטרים שונים.
+                </p>
+                <a href="protein_folding.html" class="file-link">פתח בדפדפן</a>
+            </div>
+
+            <!-- Requirements -->
+            <div class="file-card">
+                <span class="file-icon">📦</span>
+                <span class="file-type txt">TXT</span>
+                <h2 class="file-title">Requirements</h2>
+                <p class="file-description">
+                    קובץ תלויות Python המכיל את כל החבילות הנדרשות להרצת הפרויקט. 
+                    כולל: pandas, matplotlib, seaborn, scikit-learn, numpy ועוד.
+                </p>
+                <a href="requirements.txt" class="file-link">פתח קובץ</a>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2024 פרויקט Cursor | כל הזכויות שמורות</p>
+        </footer>
+    </div>
+</body>
+</html>
+

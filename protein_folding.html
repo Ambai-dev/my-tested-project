@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ויזואליזציה אינטראקטיבית של קיפול חלבונים</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            overflow-y: auto;
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .main-content {
+            flex: 1;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+        .value-display {
+            text-align: center;
+            font-size: 14px;
+            color: #ffd700;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 5px 0;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .info {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+        }
+
+        .legend {
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-content">
+            <div id="canvas-container"></div>
+        </div>
+        <div class="sidebar">
+            <h1>קיפול חלבונים</h1>
+            
+            <div class="control-group">
+                <label>מהירות האנימציה:</label>
+                <input type="range" id="speed" min="0.1" max="3" step="0.1" value="1">
+                <div class="value-display" id="speed-value">1.0x</div>
+            </div>
+
+            <div class="control-group">
+                <label>מספר חומצות אמינו:</label>
+                <input type="range" id="residues" min="10" max="50" step="5" value="30">
+                <div class="value-display" id="residues-value">30</div>
+            </div>
+
+            <div class="control-group">
+                <label>טמפרטורה (אנרגיה):</label>
+                <input type="range" id="temperature" min="0.1" max="2" step="0.1" value="1">
+                <div class="value-display" id="temperature-value">1.0</div>
+            </div>
+
+            <button id="play-pause">השהה</button>
+            <button id="reset">איפוס</button>
+            <button id="random">חלבון אקראי</button>
+
+            <div class="info">
+                <strong>מידע:</strong><br>
+                זהו סימולטור של קיפול חלבונים. החלבון מתחיל במצב לא מקופל ומתקפל למבנה תלת-ממדי יציב.
+                <br><br>
+                <strong>שימוש:</strong><br>
+                • גרור כדי לסובב<br>
+                • גלגל עכבר כדי להתקרב/להתרחק<br>
+                • לחץ על כפתורים כדי לשלוט באנימציה
+            </div>
+
+            <div class="legend">
+                <strong>צבעים:</strong>
+                <div class="legend-item">
+                    <span>חומצה אמינית הידרופובית</span>
+                    <div class="legend-color" style="background: #4a90e2;"></div>
+                </div>
+                <div class="legend-item">
+                    <span>חומצה אמינית הידרופילית</span>
+                    <div class="legend-color" style="background: #e24a4a;"></div>
+                </div>
+                <div class="legend-item">
+                    <span>חומצה אמינית נייטרלית</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // OrbitControls פשוט
+        class SimpleOrbitControls {
+            constructor(camera, domElement) {
+                this.camera = camera;
+                this.domElement = domElement;
+                this.enableDamping = true;
+                this.dampingFactor = 0.05;
+                
+                this.rotateSpeed = 1.0;
+                this.zoomSpeed = 1.2;
+                
+                this.spherical = { radius: 50, phi: Math.PI / 2, theta: 0 };
+                this.target = new THREE.Vector3();
+                
+                this.isMouseDown = false;
+                this.lastMouseX = 0;
+                this.lastMouseY = 0;
+                
+                this.updateSpherical();
+                this.setupEventListeners();
+            }
+            
+            updateSpherical() {
+                const offset = new THREE.Vector3();
+                offset.subVectors(this.camera.position, this.target);
+                this.spherical.radius = offset.length();
+                this.spherical.phi = Math.acos(THREE.MathUtils.clamp(offset.y / this.spherical.radius, -1, 1));
+                this.spherical.theta = Math.atan2(offset.x, offset.z);
+            }
+            
+            setupEventListeners() {
+                this.domElement.addEventListener('mousedown', this.onMouseDown.bind(this));
+                this.domElement.addEventListener('mousemove', this.onMouseMove.bind(this));
+                this.domElement.addEventListener('mouseup', this.onMouseUp.bind(this));
+                this.domElement.addEventListener('wheel', this.onWheel.bind(this));
+            }
+            
+            onMouseDown(event) {
+                this.isMouseDown = true;
+                this.lastMouseX = event.clientX;
+                this.lastMouseY = event.clientY;
+            }
+            
+            onMouseMove(event) {
+                if (!this.isMouseDown) return;
+                
+                const deltaX = event.clientX - this.lastMouseX;
+                const deltaY = event.clientY - this.lastMouseY;
+                
+                this.spherical.theta -= deltaX * 0.01 * this.rotateSpeed;
+                this.spherical.phi -= deltaY * 0.01 * this.rotateSpeed;
+                this.spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, this.spherical.phi));
+                
+                this.lastMouseX = event.clientX;
+                this.lastMouseY = event.clientY;
+            }
+            
+            onMouseUp() {
+                this.isMouseDown = false;
+            }
+            
+            onWheel(event) {
+                event.preventDefault();
+                this.spherical.radius *= Math.pow(0.95, event.deltaY * 0.01 * this.zoomSpeed);
+                this.spherical.radius = Math.max(10, Math.min(200, this.spherical.radius));
+            }
+            
+            update() {
+                const offset = new THREE.Vector3();
+                offset.setFromSpherical(this.spherical);
+                this.camera.position.copy(this.target).add(offset);
+                this.camera.lookAt(this.target);
+            }
+        }
+
+        // הגדרות בסיסיות
+        let scene, camera, renderer, controls;
+        let protein = [];
+        let isPlaying = true;
+        let animationSpeed = 1.0;
+        let numResidues = 30;
+        let temperature = 1.0;
+        let time = 0;
+
+        // אתחול הסצנה
+        function init() {
+            const container = document.getElementById('canvas-container');
+            
+            // יצירת סצנה
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a1a2e);
+
+            // יצירת מצלמה
+            camera = new THREE.PerspectiveCamera(
+                75,
+                container.clientWidth / container.clientHeight,
+                0.1,
+                1000
+            );
+            camera.position.set(0, 0, 50);
+
+            // יצירת renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // בקרות מסלול
+            controls = new SimpleOrbitControls(camera, renderer.domElement);
+
+            // תאורה
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(10, 10, 10);
+            scene.add(directionalLight);
+
+            const pointLight = new THREE.PointLight(0xffffff, 0.5);
+            pointLight.position.set(-10, -10, -10);
+            scene.add(pointLight);
+
+            // יצירת חלבון ראשוני
+            createProtein();
+
+            // טיפול בשינוי גודל חלון
+            window.addEventListener('resize', onWindowResize);
+
+            // אנימציה
+            animate();
+        }
+
+        // יצירת חלבון
+        function createProtein() {
+            // ניקוי חלבון קודם
+            protein.forEach(obj => scene.remove(obj));
+            protein = [];
+
+            // יצירת שרשרת חומצות אמינו
+            const positions = [];
+            const colors = [];
+            const geometry = new THREE.BufferGeometry();
+
+            // יצירת מיקומים ראשוניים (שרשרת ישרה)
+            for (let i = 0; i < numResidues; i++) {
+                const x = (i - numResidues / 2) * 2;
+                const y = Math.sin(i * 0.3) * 2;
+                const z = Math.cos(i * 0.2) * 2;
+                positions.push(x, y, z);
+
+                // צבעים לפי סוג חומצה אמינית
+                const type = Math.random();
+                if (type < 0.3) {
+                    colors.push(0.29, 0.56, 0.89); // כחול - הידרופובי
+                } else if (type < 0.6) {
+                    colors.push(0.89, 0.29, 0.29); // אדום - הידרופילי
+                } else {
+                    colors.push(0.8, 0.8, 0.8); // אפור - נייטרלי
+                }
+            }
+
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+            // יצירת כדורים לחומצות אמינו
+            const sphereGeometry = new THREE.SphereGeometry(0.8, 16, 16);
+            const material = new THREE.MeshPhongMaterial({
+                vertexColors: true,
+                shininess: 100
+            });
+
+            for (let i = 0; i < numResidues; i++) {
+                const sphere = new THREE.Mesh(sphereGeometry, material.clone());
+                sphere.position.set(
+                    positions[i * 3],
+                    positions[i * 3 + 1],
+                    positions[i * 3 + 2]
+                );
+                sphere.userData.index = i;
+                sphere.userData.basePosition = new THREE.Vector3(
+                    positions[i * 3],
+                    positions[i * 3 + 1],
+                    positions[i * 3 + 2]
+                );
+                sphere.userData.foldedPosition = calculateFoldedPosition(i);
+                scene.add(sphere);
+                protein.push(sphere);
+            }
+
+            // יצירת קשרים בין חומצות אמינו
+            const lineMaterial = new THREE.LineBasicMaterial({
+                color: 0xffffff,
+                opacity: 0.3,
+                transparent: true
+            });
+
+            for (let i = 0; i < numResidues - 1; i++) {
+                const lineGeometry = new THREE.BufferGeometry();
+                const linePositions = [
+                    positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2],
+                    positions[(i + 1) * 3], positions[(i + 1) * 3 + 1], positions[(i + 1) * 3 + 2]
+                ];
+                lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+                const line = new THREE.Line(lineGeometry, lineMaterial);
+                line.userData.startIndex = i;
+                line.userData.endIndex = i + 1;
+                scene.add(line);
+                protein.push(line);
+            }
+        }
+
+        // חישוב מיקום מקופל
+        function calculateFoldedPosition(index) {
+            const t = index / numResidues;
+            const angle = t * Math.PI * 4;
+            const radius = 5 + Math.sin(t * Math.PI * 3) * 3;
+            
+            return new THREE.Vector3(
+                Math.cos(angle) * radius * 0.5,
+                Math.sin(angle * 2) * radius * 0.3,
+                Math.sin(angle) * radius * 0.5 + Math.cos(t * Math.PI * 2) * 2
+            );
+        }
+
+        // אנימציה
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (isPlaying) {
+                time += 0.01 * animationSpeed * temperature;
+
+                // עדכון מיקומי חומצות אמינו
+                protein.forEach((obj, index) => {
+                    if (obj.userData.index !== undefined) {
+                        const i = obj.userData.index;
+                        const basePos = obj.userData.basePosition;
+                        const foldedPos = obj.userData.foldedPosition;
+                        
+                        // אינטרפולציה בין מצב לא מקופל למקופל
+                        const progress = Math.min(1, time * 0.1);
+                        const easedProgress = easeInOutCubic(progress);
+                        
+                        obj.position.lerpVectors(basePos, foldedPos, easedProgress);
+                        
+                        // רוטציה קלה
+                        obj.rotation.x += 0.01;
+                        obj.rotation.y += 0.01;
+                    } else if (obj.userData.startIndex !== undefined) {
+                        // עדכון קווים
+                        const startIndex = obj.userData.startIndex;
+                        const endIndex = obj.userData.endIndex;
+                        const startSphere = protein[startIndex];
+                        const endSphere = protein[endIndex];
+                        
+                        if (startSphere && endSphere) {
+                            const positions = obj.geometry.attributes.position.array;
+                            positions[0] = startSphere.position.x;
+                            positions[1] = startSphere.position.y;
+                            positions[2] = startSphere.position.z;
+                            positions[3] = endSphere.position.x;
+                            positions[4] = endSphere.position.y;
+                            positions[5] = endSphere.position.z;
+                            obj.geometry.attributes.position.needsUpdate = true;
+                        }
+                    }
+                });
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // פונקציית easing
+        function easeInOutCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+
+        // טיפול בשינוי גודל חלון
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // בקרות
+        document.getElementById('speed').addEventListener('input', (e) => {
+            animationSpeed = parseFloat(e.target.value);
+            document.getElementById('speed-value').textContent = animationSpeed.toFixed(1) + 'x';
+        });
+
+        document.getElementById('residues').addEventListener('input', (e) => {
+            numResidues = parseInt(e.target.value);
+            document.getElementById('residues-value').textContent = numResidues;
+            time = 0;
+            createProtein();
+        });
+
+        document.getElementById('temperature').addEventListener('input', (e) => {
+            temperature = parseFloat(e.target.value);
+            document.getElementById('temperature-value').textContent = temperature.toFixed(1);
+        });
+
+        document.getElementById('play-pause').addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            document.getElementById('play-pause').textContent = isPlaying ? 'השהה' : 'המשך';
+        });
+
+        document.getElementById('reset').addEventListener('click', () => {
+            time = 0;
+            createProtein();
+        });
+
+        document.getElementById('random').addEventListener('click', () => {
+            time = 0;
+            numResidues = 10 + Math.floor(Math.random() * 40);
+            document.getElementById('residues').value = numResidues;
+            document.getElementById('residues-value').textContent = numResidues;
+            createProtein();
+        });
+
+        // אתחול
+        init();
+    </script>
+</body>
+</html>

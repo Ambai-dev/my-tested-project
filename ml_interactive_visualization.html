@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ויזואליזציה אינטראקטיבית של למידה מכונה</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #555;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #e0e0e0;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .content {
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .section p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .control-group input,
+        .control-group select {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .control-group input:focus,
+        .control-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            border-right: 4px solid #2196f3;
+            margin-bottom: 20px;
+        }
+
+        .info-box h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-right: 20px;
+            color: #555;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 ויזואליזציה אינטראקטיבית של למידה מכונה</h1>
+        <p class="subtitle">חקור סוגים שונים של אלגוריתמי למידה מכונה באופן אינטראקטיבי</p>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('classification')">סיווג (Classification)</button>
+            <button class="tab" onclick="showTab('regression')">רגרסיה (Regression)</button>
+            <button class="tab" onclick="showTab('clustering')">קיבוץ (Clustering)</button>
+            <button class="tab" onclick="showTab('neural')">רשתות נוירונים (Neural Networks)</button>
+            <button class="tab" onclick="showTab('svm')">SVM</button>
+            <button class="tab" onclick="showTab('decision-tree')">עץ החלטות</button>
+        </div>
+
+        <!-- Classification Tab -->
+        <div id="classification" class="content active">
+            <div class="section">
+                <h2>סיווג (Classification)</h2>
+                <p>אלגוריתם סיווג מנסה לחזות לאיזו קטגוריה שייך נתון חדש על בסיס נתוני אימון.</p>
+                
+                <div class="info-box">
+                    <h3>איך זה עובד?</h3>
+                    <ul>
+                        <li>המודל לומד מהנתונים המסומנים (labeled data)</li>
+                        <li>מזהה דפוסים המבדילים בין הקטגוריות</li>
+                        <li>משתמש בדפוסים האלה כדי לחזות את הקטגוריה של נתונים חדשים</li>
+                    </ul>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label>מספר נקודות נתונים:</label>
+                        <input type="number" id="clf-points" value="200" min="50" max="500">
+                    </div>
+                    <div class="control-group">
+                        <label>רמת רעש:</label>
+                        <input type="range" id="clf-noise" min="0" max="100" value="20">
+                        <span id="clf-noise-value">20%</span>
+                    </div>
+                    <div class="control-group">
+                        <label>אלגוריתם:</label>
+                        <select id="clf-algorithm">
+                            <option value="knn">K-Nearest Neighbors</option>
+                            <option value="logistic">Logistic Regression</option>
+                            <option value="naive">Naive Bayes</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="updateClassification()">עדכן ויזואליזציה</button>
+                </div>
+
+                <div class="chart-container">
+                    <div id="classification-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Regression Tab -->
+        <div id="regression" class="content">
+            <div class="section">
+                <h2>רגרסיה (Regression)</h2>
+                <p>אלגוריתם רגרסיה מנסה לחזות ערך רציף (מספר) על בסיס מאפיינים קיימים.</p>
+                
+                <div class="info-box">
+                    <h3>איך זה עובד?</h3>
+                    <ul>
+                        <li>המודל מוצא את הקו/עקומה הטובה ביותר שמתאימה לנתונים</li>
+                        <li>משתמש בקו הזה כדי לחזות ערכים חדשים</li>
+                        <li>מתאים לבעיות כמו חיזוי מחירים, טמפרטורה, מכירות וכו'</li>
+                    </ul>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label>סוג פונקציה:</label>
+                        <select id="reg-type">
+                            <option value="linear">ליניארי</option>
+                            <option value="polynomial">פולינומי</option>
+                            <option value="sinusoidal">סינוסואידי</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>מספר נקודות:</label>
+                        <input type="number" id="reg-points" value="100" min="30" max="300">
+                    </div>
+                    <div class="control-group">
+                        <label>רמת רעש:</label>
+                        <input type="range" id="reg-noise" min="0" max="50" value="10">
+                        <span id="reg-noise-value">10%</span>
+                    </div>
+                    <div class="control-group">
+                        <label>דרגת פולינום:</label>
+                        <input type="number" id="reg-degree" value="3" min="1" max="10">
+                    </div>
+                    <button class="btn" onclick="updateRegression()">עדכן ויזואליזציה</button>
+                </div>
+
+                <div class="chart-container">
+                    <div id="regression-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clustering Tab -->
+        <div id="clustering" class="content">
+            <div class="section">
+                <h2>קיבוץ (Clustering)</h2>
+                <p>אלגוריתם קיבוץ מוצא דפוסים בנתונים על ידי קיבוץ נקודות דומות יחד ללא צורך בתיוגים.</p>
+                
+                <div class="info-box">
+                    <h3>איך זה עובד?</h3>
+                    <ul>
+                        <li>האלגוריתם מוצא קבוצות של נקודות דומות</li>
+                        <li>כל נקודה משויכת לקבוצה הקרובה אליה ביותר</li>
+                        <li>מתאים לזיהוי דפוסים חבויים בנתונים</li>
+                    </ul>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label>מספר קבוצות (K):</label>
+                        <input type="number" id="cluster-k" value="3" min="2" max="8">
+                    </div>
+                    <div class="control-group">
+                        <label>מספר נקודות:</label>
+                        <input type="number" id="cluster-points" value="150" min="50" max="500">
+                    </div>
+                    <div class="control-group">
+                        <label>סוג נתונים:</label>
+                        <select id="cluster-type">
+                            <option value="blobs">גושים</option>
+                            <option value="circles">מעגלים</option>
+                            <option value="moons">ירחים</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="updateClustering()">עדכן ויזואליזציה</button>
+                </div>
+
+                <div class="chart-container">
+                    <div id="clustering-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Neural Networks Tab -->
+        <div id="neural" class="content">
+            <div class="section">
+                <h2>רשתות נוירונים (Neural Networks)</h2>
+                <p>רשתות נוירונים מחקות את פעולת המוח האנושי באמצעות שכבות של נוירונים מחוברים.</p>
+                
+                <div class="info-box">
+                    <h3>איך זה עובד?</h3>
+                    <ul>
+                        <li>הרשת מורכבת משכבות של נוירונים</li>
+                        <li>כל נוירון מקבל קלט, מעבד אותו, ושולח פלט</li>
+                        <li>הרשת לומדת על ידי התאמת משקלים בין הנוירונים</li>
+                    </ul>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label>מספר שכבות נסתרות:</label>
+                        <input type="number" id="nn-layers" value="2" min="1" max="5">
+                    </div>
+                    <div class="control-group">
+                        <label>נוירונים בשכבה:</label>
+                        <input type="number" id="nn-neurons" value="4" min="2" max="10">
+                    </div>
+                    <div class="control-group">
+                        <label>פונקציית הפעלה:</label>
+                        <select id="nn-activation">
+                            <option value="sigmoid">Sigmoid</option>
+                            <option value="relu">ReLU</option>
+                            <option value="tanh">Tanh</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="updateNeuralNetwork()">עדכן ויזואליזציה</button>
+                </div>
+
+                <div class="chart-container">
+                    <div id="neural-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SVM Tab -->
+        <div id="svm" class="content">
+            <div class="section">
+                <h2>Support Vector Machine (SVM)</h2>
+                <p>SVM מוצא את המישור האופטימלי שמפריד בין קטגוריות עם המרחק הגדול ביותר.</p>
+                
+                <div class="info-box">
+                    <h3>איך זה עובד?</h3>
+                    <ul>
+                        <li>מוצא את המישור שמפריד בין הקטגוריות</li>
+                        <li>ממקסם את המרחק בין המישור לנקודות הקרובות ביותר</li>
+                        <li>יכול להשתמש בפונקציות kernel לטיפול בנתונים לא ליניאריים</li>
+                    </ul>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label>סוג Kernel:</label>
+                        <select id="svm-kernel">
+                            <option value="linear">ליניארי</option>
+                            <option value="rbf">RBF (Radial Basis Function)</option>
+                            <option value="polynomial">פולינומי</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>מספר נקודות:</label>
+                        <input type="number" id="svm-points" value="200" min="50" max="500">
+                    </div>
+                    <div class="control-group">
+                        <label>רמת רעש:</label>
+                        <input type="range" id="svm-noise" min="0" max="100" value="15">
+                        <span id="svm-noise-value">15%</span>
+                    </div>
+                    <button class="btn" onclick="updateSVM()">עדכן ויזואליזציה</button>
+                </div>
+
+                <div class="chart-container">
+                    <div id="svm-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Decision Tree Tab -->
+        <div id="decision-tree" class="content">
+            <div class="section">
+                <h2>עץ החלטות (Decision Tree)</h2>
+                <p>עץ החלטות משתמש בסדרה של שאלות פשוטות כדי למיין נתונים לקטגוריות.</p>
+                
+                <div class="info-box">
+                    <h3>איך זה עובד?</h3>
+                    <ul>
+                        <li>העץ מתחיל בשורש ושואל שאלה על מאפיין מסוים</li>
+                        <li>כל תשובה מובילה לענף חדש</li>
+                        <li>התהליך ממשיך עד שמגיעים לעלה עם החיזוי הסופי</li>
+                    </ul>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label>עומק מקסימלי:</label>
+                        <input type="number" id="dt-depth" value="4" min="2" max="6">
+                    </div>
+                    <div class="control-group">
+                        <label>מספר נקודות:</label>
+                        <input type="number" id="dt-points" value="200" min="50" max="500">
+                    </div>
+                    <button class="btn" onclick="updateDecisionTree()">עדכן ויזואליזציה</button>
+                </div>
+
+                <div class="chart-container">
+                    <div id="decision-tree-chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            // Update visualizations when switching tabs
+            switch(tabName) {
+                case 'classification':
+                    updateClassification();
+                    break;
+                case 'regression':
+                    updateRegression();
+                    break;
+                case 'clustering':
+                    updateClustering();
+                    break;
+                case 'neural':
+                    updateNeuralNetwork();
+                    break;
+                case 'svm':
+                    updateSVM();
+                    break;
+                case 'decision-tree':
+                    updateDecisionTree();
+                    break;
+            }
+        }
+
+        // Helper function to generate random data
+        function generateData(n, noise = 0.1) {
+            const data = [];
+            for (let i = 0; i < n; i++) {
+                data.push(Math.random() * 10 - 5);
+            }
+            return data;
+        }
+
+        // Classification Visualization
+        function updateClassification() {
+            const nPoints = parseInt(document.getElementById('clf-points').value);
+            const noise = parseInt(document.getElementById('clf-noise').value) / 100;
+            const algorithm = document.getElementById('clf-algorithm').value;
+            
+            document.getElementById('clf-noise-value').textContent = noise * 100 + '%';
+
+            // Generate two-class data
+            const class0 = [];
+            const class1 = [];
+            
+            for (let i = 0; i < nPoints / 2; i++) {
+                const x = Math.random() * 8 - 4;
+                const y = Math.random() * 8 - 4;
+                const label = (x + y + (Math.random() - 0.5) * noise * 4) > 0 ? 1 : 0;
+                
+                if (label === 0) {
+                    class0.push({x: x, y: y});
+                } else {
+                    class1.push({x: x, y: y});
+                }
+            }
+
+            // Generate decision boundary
+            const boundary = [];
+            for (let x = -5; x <= 5; x += 0.2) {
+                boundary.push({
+                    x: x,
+                    y: -x + (Math.random() - 0.5) * noise * 2
+                });
+            }
+
+            const trace0 = {
+                x: class0.map(p => p.x),
+                y: class0.map(p => p.y),
+                mode: 'markers',
+                type: 'scatter',
+                name: 'קטגוריה 0',
+                marker: { color: 'rgba(255, 100, 100, 0.7)', size: 8 }
+            };
+
+            const trace1 = {
+                x: class1.map(p => p.x),
+                y: class1.map(p => p.y),
+                mode: 'markers',
+                type: 'scatter',
+                name: 'קטגוריה 1',
+                marker: { color: 'rgba(100, 150, 255, 0.7)', size: 8 }
+            };
+
+            const traceBoundary = {
+                x: boundary.map(p => p.x),
+                y: boundary.map(p => p.y),
+                mode: 'lines',
+                type: 'scatter',
+                name: 'גבול החלטה',
+                line: { color: 'green', width: 3, dash: 'dash' }
+            };
+
+            const layout = {
+                title: `סיווג - ${algorithm === 'knn' ? 'K-Nearest Neighbors' : algorithm === 'logistic' ? 'Logistic Regression' : 'Naive Bayes'}`,
+                xaxis: { title: 'מאפיין X' },
+                yaxis: { title: 'מאפיין Y' },
+                hovermode: 'closest',
+                showlegend: true
+            };
+
+            Plotly.newPlot('classification-chart', [trace0, trace1, traceBoundary], layout, {responsive: true});
+        }
+
+        // Regression Visualization
+        function updateRegression() {
+            const regType = document.getElementById('reg-type').value;
+            const nPoints = parseInt(document.getElementById('reg-points').value);
+            const noise = parseInt(document.getElementById('reg-noise').value) / 100;
+            const degree = parseInt(document.getElementById('reg-degree').value);
+            
+            document.getElementById('reg-noise-value').textContent = noise * 100 + '%';
+
+            const xData = [];
+            const yData = [];
+            const yTrue = [];
+
+            for (let i = 0; i < nPoints; i++) {
+                const x = (i / nPoints) * 10 - 5;
+                xData.push(x);
+                
+                let y;
+                if (regType === 'linear') {
+                    y = 2 * x + 1;
+                } else if (regType === 'polynomial') {
+                    y = 0.1 * Math.pow(x, degree) - 0.5 * x + 2;
+                } else { // sinusoidal
+                    y = 3 * Math.sin(x) + 2;
+                }
+                
+                yTrue.push(y);
+                yData.push(y + (Math.random() - 0.5) * noise * 10);
+            }
+
+            // Fit curve (simplified)
+            const fitX = [];
+            const fitY = [];
+            for (let x = -5; x <= 5; x += 0.1) {
+                fitX.push(x);
+                let y;
+                if (regType === 'linear') {
+                    y = 2 * x + 1;
+                } else if (regType === 'polynomial') {
+                    y = 0.1 * Math.pow(x, degree) - 0.5 * x + 2;
+                } else {
+                    y = 3 * Math.sin(x) + 2;
+                }
+                fitY.push(y);
+            }
+
+            const traceData = {
+                x: xData,
+                y: yData,
+                mode: 'markers',
+                type: 'scatter',
+                name: 'נתונים',
+                marker: { color: 'rgba(100, 150, 255, 0.6)', size: 6 }
+            };
+
+            const traceFit = {
+                x: fitX,
+                y: fitY,
+                mode: 'lines',
+                type: 'scatter',
+                name: 'קו התאמה',
+                line: { color: 'red', width: 3 }
+            };
+
+            const layout = {
+                title: `רגרסיה ${regType === 'linear' ? 'ליניארית' : regType === 'polynomial' ? 'פולינומית' : 'סינוסואידית'}`,
+                xaxis: { title: 'X' },
+                yaxis: { title: 'Y' },
+                hovermode: 'closest',
+                showlegend: true
+            };
+
+            Plotly.newPlot('regression-chart', [traceData, traceFit], layout, {responsive: true});
+        }
+
+        // Clustering Visualization
+        function updateClustering() {
+            const k = parseInt(document.getElementById('cluster-k').value);
+            const nPoints = parseInt(document.getElementById('cluster-points').value);
+            const clusterType = document.getElementById('cluster-type').value;
+
+            const clusters = [];
+            const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2'];
+
+            // Generate cluster centers
+            const centers = [];
+            for (let i = 0; i < k; i++) {
+                centers.push({
+                    x: (Math.random() - 0.5) * 10,
+                    y: (Math.random() - 0.5) * 10
+                });
+            }
+
+            // Generate points around centers
+            const pointsPerCluster = Math.floor(nPoints / k);
+            for (let c = 0; c < k; c++) {
+                const clusterPoints = {x: [], y: [], name: `קבוצה ${c + 1}`, color: colors[c % colors.length]};
+                
+                for (let i = 0; i < pointsPerCluster; i++) {
+                    let x, y;
+                    if (clusterType === 'blobs') {
+                        x = centers[c].x + (Math.random() - 0.5) * 3;
+                        y = centers[c].y + (Math.random() - 0.5) * 3;
+                    } else if (clusterType === 'circles') {
+                        const angle = Math.random() * 2 * Math.PI;
+                        const radius = 1 + Math.random() * 1.5;
+                        x = centers[c].x + radius * Math.cos(angle);
+                        y = centers[c].y + radius * Math.sin(angle);
+                    } else { // moons
+                        const angle = Math.random() * Math.PI;
+                        const radius = 1 + Math.random() * 1;
+                        x = centers[c].x + radius * Math.cos(angle);
+                        y = centers[c].y + radius * Math.sin(angle) + (Math.random() - 0.5) * 0.5;
+                    }
+                    clusterPoints.x.push(x);
+                    clusterPoints.y.push(y);
+                }
+                clusters.push(clusterPoints);
+            }
+
+            const traces = clusters.map(cluster => ({
+                x: cluster.x,
+                y: cluster.y,
+                mode: 'markers',
+                type: 'scatter',
+                name: cluster.name,
+                marker: { color: cluster.color, size: 8 }
+            }));
+
+            // Add cluster centers
+            const centerTrace = {
+                x: centers.map(c => c.x),
+                y: centers.map(c => c.y),
+                mode: 'markers',
+                type: 'scatter',
+                name: 'מרכזי קבוצות',
+                marker: { color: 'black', size: 15, symbol: 'x' }
+            };
+
+            const layout = {
+                title: `קיבוץ K-Means (K=${k})`,
+                xaxis: { title: 'X' },
+                yaxis: { title: 'Y' },
+                hovermode: 'closest',
+                showlegend: true
+            };
+
+            Plotly.newPlot('clustering-chart', [...traces, centerTrace], layout, {responsive: true});
+        }
+
+        // Neural Network Visualization
+        function updateNeuralNetwork() {
+            const nLayers = parseInt(document.getElementById('nn-layers').value);
+            const nNeurons = parseInt(document.getElementById('nn-neurons').value);
+            const activation = document.getElementById('nn-activation').value;
+
+            const layers = [];
+            const layerWidth = 200;
+            const startX = 100;
+            const spacing = 300;
+
+            // Input layer
+            layers.push({
+                x: startX,
+                neurons: 3,
+                label: 'קלט'
+            });
+
+            // Hidden layers
+            for (let i = 0; i < nLayers; i++) {
+                layers.push({
+                    x: startX + spacing * (i + 1),
+                    neurons: nNeurons,
+                    label: `שכבה ${i + 1}`
+                });
+            }
+
+            // Output layer
+            layers.push({
+                x: startX + spacing * (nLayers + 1),
+                neurons: 2,
+                label: 'פלט'
+            });
+
+            const traces = [];
+            const annotations = [];
+
+            // Draw connections
+            for (let l = 0; l < layers.length - 1; l++) {
+                const layer1 = layers[l];
+                const layer2 = layers[l + 1];
+                
+                for (let n1 = 0; n1 < layer1.neurons; n1++) {
+                    for (let n2 = 0; n2 < layer2.neurons; n2++) {
+                        const y1 = 400 - (n1 - (layer1.neurons - 1) / 2) * 80;
+                        const y2 = 400 - (n2 - (layer2.neurons - 1) / 2) * 80;
+                        
+                        traces.push({
+                            x: [layer1.x, layer2.x],
+                            y: [y1, y2],
+                            mode: 'lines',
+                            type: 'scatter',
+                            line: { color: 'rgba(100, 100, 100, 0.3)', width: 1 },
+                            showlegend: false,
+                            hoverinfo: 'skip'
+                        });
+                    }
+                }
+            }
+
+            // Draw neurons
+            layers.forEach((layer, layerIdx) => {
+                for (let n = 0; n < layer.neurons; n++) {
+                    const y = 400 - (n - (layer.neurons - 1) / 2) * 80;
+                    
+                    traces.push({
+                        x: [layer.x],
+                        y: [y],
+                        mode: 'markers+text',
+                        type: 'scatter',
+                        marker: { 
+                            size: 30, 
+                            color: layerIdx === 0 ? '#FF6B6B' : layerIdx === layers.length - 1 ? '#4ECDC4' : '#45B7D1'
+                        },
+                        text: [''],
+                        textposition: 'middle',
+                        showlegend: false,
+                        name: layer.label
+                    });
+
+                    annotations.push({
+                        x: layer.x,
+                        y: y - 50,
+                        text: layer.label,
+                        showarrow: false,
+                        font: { size: 12, color: '#333' },
+                        xanchor: 'center'
+                    });
+                }
+            });
+
+            const layout = {
+                title: `רשת נוירונים - ${activation === 'sigmoid' ? 'Sigmoid' : activation === 'relu' ? 'ReLU' : 'Tanh'}`,
+                xaxis: { showgrid: false, zeroline: false, showticklabels: false, range: [0, startX + spacing * (nLayers + 2)] },
+                yaxis: { showgrid: false, zeroline: false, showticklabels: false, range: [0, 800] },
+                hovermode: 'closest',
+                showlegend: false,
+                annotations: annotations,
+                width: Math.max(800, startX + spacing * (nLayers + 2) + 100),
+                height: 600
+            };
+
+            Plotly.newPlot('neural-chart', traces, layout, {responsive: true});
+        }
+
+        // SVM Visualization
+        function updateSVM() {
+            const kernel = document.getElementById('svm-kernel').value;
+            const nPoints = parseInt(document.getElementById('svm-points').value);
+            const noise = parseInt(document.getElementById('svm-noise').value) / 100;
+            
+            document.getElementById('svm-noise-value').textContent = noise * 100 + '%';
+
+            const class0 = [];
+            const class1 = [];
+
+            // Generate separable data
+            for (let i = 0; i < nPoints / 2; i++) {
+                const x = Math.random() * 8 - 4;
+                const y = Math.random() * 8 - 4;
+                
+                let label;
+                if (kernel === 'linear') {
+                    label = (x + y) > 0 ? 1 : 0;
+                } else if (kernel === 'rbf') {
+                    const dist = Math.sqrt(x * x + y * y);
+                    label = dist < 2.5 ? 0 : 1;
+                } else { // polynomial
+                    label = (x * x + y * y - 5) > 0 ? 1 : 0;
+                }
+
+                // Add noise
+                if (Math.random() < noise) {
+                    label = 1 - label;
+                }
+
+                if (label === 0) {
+                    class0.push({x: x, y: y});
+                } else {
+                    class1.push({x: x, y: y});
+                }
+            }
+
+            // Generate decision boundary
+            const boundary = [];
+            if (kernel === 'linear') {
+                for (let x = -5; x <= 5; x += 0.2) {
+                    boundary.push({x: x, y: -x});
+                }
+            } else if (kernel === 'rbf') {
+                for (let angle = 0; angle < 2 * Math.PI; angle += 0.1) {
+                    boundary.push({
+                        x: 2.5 * Math.cos(angle),
+                        y: 2.5 * Math.sin(angle)
+                    });
+                }
+            } else {
+                for (let angle = 0; angle < 2 * Math.PI; angle += 0.1) {
+                    const r = Math.sqrt(5);
+                    boundary.push({
+                        x: r * Math.cos(angle),
+                        y: r * Math.sin(angle)
+                    });
+                }
+            }
+
+            const trace0 = {
+                x: class0.map(p => p.x),
+                y: class0.map(p => p.y),
+                mode: 'markers',
+                type: 'scatter',
+                name: 'קטגוריה 0',
+                marker: { color: 'rgba(255, 100, 100, 0.7)', size: 8 }
+            };
+
+            const trace1 = {
+                x: class1.map(p => p.x),
+                y: class1.map(p => p.y),
+                mode: 'markers',
+                type: 'scatter',
+                name: 'קטגוריה 1',
+                marker: { color: 'rgba(100, 150, 255, 0.7)', size: 8 }
+            };
+
+            const traceBoundary = {
+                x: boundary.map(p => p.x),
+                y: boundary.map(p => p.y),
+                mode: 'lines',
+                type: 'scatter',
+                name: 'גבול החלטה',
+                line: { color: 'green', width: 3 }
+            };
+
+            const layout = {
+                title: `SVM - Kernel: ${kernel === 'linear' ? 'ליניארי' : kernel === 'rbf' ? 'RBF' : 'פולינומי'}`,
+                xaxis: { title: 'X' },
+                yaxis: { title: 'Y' },
+                hovermode: 'closest',
+                showlegend: true
+            };
+
+            Plotly.newPlot('svm-chart', [trace0, trace1, traceBoundary], layout, {responsive: true});
+        }
+
+        // Decision Tree Visualization
+        function updateDecisionTree() {
+            const depth = parseInt(document.getElementById('dt-depth').value);
+            const nPoints = parseInt(document.getElementById('dt-points').value);
+
+            // Generate data with decision regions
+            const regions = [];
+            const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F'];
+
+            // Simple decision tree regions
+            for (let i = 0; i < nPoints; i++) {
+                const x = Math.random() * 10 - 5;
+                const y = Math.random() * 10 - 5;
+                
+                // Simple decision logic
+                let region = 0;
+                if (x > 0 && y > 0) region = 1;
+                else if (x < 0 && y > 0) region = 2;
+                else if (x > 0 && y < 0) region = 3;
+                else if (x < 0 && y < 0) region = 4;
+
+                if (!regions[region]) {
+                    regions[region] = {x: [], y: [], color: colors[region % colors.length]};
+                }
+                regions[region].x.push(x);
+                regions[region].y.push(y);
+            }
+
+            const traces = regions.map((region, idx) => ({
+                x: region.x,
+                y: region.y,
+                mode: 'markers',
+                type: 'scatter',
+                name: `אזור ${idx + 1}`,
+                marker: { color: region.color, size: 8 }
+            }));
+
+            // Add decision boundaries
+            const boundary1 = {
+                x: [0, 0],
+                y: [-5, 5],
+                mode: 'lines',
+                type: 'scatter',
+                name: 'גבול החלטה',
+                line: { color: 'black', width: 2, dash: 'dash' },
+                showlegend: true
+            };
+
+            const boundary2 = {
+                x: [-5, 5],
+                y: [0, 0],
+                mode: 'lines',
+                type: 'scatter',
+                name: '',
+                line: { color: 'black', width: 2, dash: 'dash' },
+                showlegend: false
+            };
+
+            const layout = {
+                title: `עץ החלטות (עומק: ${depth})`,
+                xaxis: { title: 'X' },
+                yaxis: { title: 'Y' },
+                hovermode: 'closest',
+                showlegend: true
+            };
+
+            Plotly.newPlot('decision-tree-chart', [...traces, boundary1, boundary2], layout, {responsive: true});
+        }
+
+        // Initialize all visualizations on load
+        window.addEventListener('load', () => {
+            updateClassification();
+            
+            // Update noise value displays
+            document.getElementById('clf-noise').addEventListener('input', (e) => {
+                document.getElementById('clf-noise-value').textContent = e.target.value + '%';
+            });
+            document.getElementById('reg-noise').addEventListener('input', (e) => {
+                document.getElementById('reg-noise-value').textContent = e.target.value + '%';
+            });
+            document.getElementById('svm-noise').addEventListener('input', (e) => {
+                document.getElementById('svm-noise-value').textContent = e.target.value + '%';
+            });
+        });
+    </script>
+</body>
+</html>
